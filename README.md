@@ -23,10 +23,18 @@ GitHub Actions in `.github/workflows/android.yml`.
 - A rated-game guard: a Guarded mode that hides every recommendation, with the
   cheating warning shown on first run and in the analysis panel.
 
+## Board recognition (milestone 4, in progress)
+
+- Board detection by 8x8 alternation scoring, so it is theme and site independent.
+- Piece recognition by twelve templates with per-square confidence, orientation detection from
+  where the white pieces are, FEN construction and a rules-engine validity check.
+- Verified on synthetic screenshots: 64/64 squares on the standard render, 62-63/64 on a smaller
+  board and a blurred capture. A different piece set drops to 49/64, so unfamiliar art still needs
+  work before this is trustworthy on every site.
+
 ## Not built yet
 
-- Milestone 4: screen capture (MediaProjection) and board recognition.
-- Milestone 5: the floating overlay panel.
+- Screen capture and the floating overlay are written but not yet tested on a phone.
 - Milestones 6-8: the full pipeline, theme/device coverage and a signed release.
 - Training centre, puzzle library, game history database (Room).
 
