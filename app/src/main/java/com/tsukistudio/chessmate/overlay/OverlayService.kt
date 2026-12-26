@@ -166,8 +166,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             setViewTreeSavedStateRegistryOwner(this@OverlayService)
             setContent {
                 ChessMateTheme {
-                    MaterialTheme {
-                        OverlayPanel(
+                    OverlayPanel(
                             expanded = expanded,
                             status = status,
                             fen = fenText,
@@ -182,9 +181,8 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                             },
                             onRead = { readBoard() },
                             onAnalyse = { analyse() },
-                            onClose = { stopSelf() }
-                        )
-                    }
+                        onClose = { stopSelf() }
+                    )
                 }
             }
         }
