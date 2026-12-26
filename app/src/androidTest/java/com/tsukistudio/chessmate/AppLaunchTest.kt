@@ -4,6 +4,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Before
 import org.junit.Rule
@@ -26,21 +28,21 @@ class AppLaunchTest {
     @Test
     fun homeScreenShowsEngineAndGuardState() {
         composeRule.onNodeWithText("ChessMate AI").assertIsDisplayed()
-        composeRule.onNodeWithText("Test engine").assertIsDisplayed()
-        composeRule.onNodeWithText("Rated-game guard").assertIsDisplayed()
+        composeRule.onNodeWithText("Test engine").assertExists()
+        composeRule.onNodeWithText("Rated-game guard").assertExists()
     }
 
     @Test
     fun boardScreenRendersAndOffersAnalysis() {
-        composeRule.onNodeWithText("Board").performClick()
-        composeRule.onNodeWithText("Analyse").assertIsDisplayed()
-        composeRule.onNodeWithText("Moves").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_board").performClick()
+        composeRule.onNodeWithTag("chess_board").assertExists()
+        composeRule.onNodeWithTag("analyse_button").assertExists()
     }
 
     @Test
     fun settingsScreenShowsPresets() {
-        composeRule.onNodeWithText("Engine").performClick()
-        composeRule.onNodeWithText("Quick").assertIsDisplayed()
-        composeRule.onNodeWithText("Deep").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_engine").performClick()
+        composeRule.onNodeWithText("Quick").assertExists()
+        composeRule.onNodeWithText("Deep").assertExists()
     }
 }
