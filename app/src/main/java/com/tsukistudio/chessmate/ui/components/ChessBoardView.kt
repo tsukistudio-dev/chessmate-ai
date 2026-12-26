@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -75,6 +76,7 @@ fun ChessBoardView(
 
     Canvas(
         modifier = modifier
+            .testTag("chess_board")
             .fillMaxWidth()
             .aspectRatio(1f)
             .onSizeChanged { side = it.width.toFloat() }
