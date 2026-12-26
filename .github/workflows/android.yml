@@ -108,21 +108,9 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell am instrument -w -e class com.tsukistudio.chessmate.AppLaunchTest com.tsukistudio.chessmate.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/instrumentation.txt
-            grep -q "OK (3 tests)" /tmp/instrumentation.txt
-            adb shell am force-stop com.tsukistudio.chessmate
-            adb shell am start -n com.tsukistudio.chessmate/.MainActivity
-            sleep 8
-            adb exec-out screencap -p > /tmp/01-home.png
-            adb shell input tap 405 2320
-            sleep 3
-            adb exec-out screencap -p > /tmp/02-board.png
-            adb shell input tap 675 2320
-            sleep 3
-            adb exec-out screencap -p > /tmp/03-engine.png
-            adb shell input tap 945 2320
-            sleep 3
-            adb exec-out screencap -p > /tmp/04-about.png
-            ls -la /tmp/*.png
+            grep -q "OK (4 tests)" /tmp/instrumentation.txt
+            adb pull /sdcard/Android/data/com.tsukistudio.chessmate/files/shots /tmp/shots
+            ls -la /tmp/shots
 
       - name: Upload emulator evidence
         if: always()
@@ -131,5 +119,5 @@ jobs:
           name: emulator-evidence
           path: |
             /tmp/instrumentation.txt
-            /tmp/*.png
+            /tmp/shots/*.png
           if-no-files-found: ignore

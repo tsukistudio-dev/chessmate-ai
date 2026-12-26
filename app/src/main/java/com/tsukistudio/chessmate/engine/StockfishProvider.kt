@@ -14,7 +14,15 @@ object StockfishProvider {
 
     private const val BINARY_NAME = "libstockfish.so"
 
+    /** ABIs this build actually ships an engine for. */
+    private val BUNDLED_ABIS = setOf("arm64-v8a")
+
     fun binaryFile(context: Context): File? {
+        // Android unpacks the bundled library even on a device whose CPU cannot run it,
+        // so check the CPU as well as the file. Without this the app would try to exec an
+        // ARM binary on an x86 emulator and fail with a confusing exec error.
+        val supported = android.os.Build.SUPPORTED_ABIS.toSet()
+        if (supported.intersect(BUNDLED_ABIS).isEmpty()) return null
         val dir = File(context.applicationInfo.nativeLibraryDir)
         val candidate = File(dir, BINARY_NAME)
         if (!candidate.exists()) return null
@@ -27,8 +35,8 @@ object StockfishProvider {
     fun status(context: Context): String {
         val file = binaryFile(context)
         return if (file == null) {
-            "No Stockfish binary is bundled for ${abi(context)}. " +
-                "This build ships arm64-v8a only, so a phone with an ARM64 CPU is required."
+            "No Stockfish binary for this CPU (${abi(context)}). " +
+                "This build ships an arm64-v8a engine, so it needs a 64-bit ARM phone."
         } else {
             "Stockfish binary found for ${abi(context)} (${file.length() / (1024 * 1024)} MB)."
         }

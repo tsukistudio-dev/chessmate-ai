@@ -1,6 +1,9 @@
 package com.tsukistudio.chessmate
 
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
@@ -36,6 +39,35 @@ class AppLaunchTest {
         composeRule.onNodeWithTag("nav_board").performClick()
         composeRule.onNodeWithTag("chess_board").assertExists()
         composeRule.onNodeWithTag("analyse_button").assertExists()
+    }
+
+    /**
+     * Captures the four screens as PNGs in the app's external files dir, so the CI job can pull
+     * them and a human can look at what actually rendered.
+     */
+    @Test
+    fun captureScreens() {
+        val dir = java.io.File(
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+                .targetContext.getExternalFilesDir(null), "shots"
+        )
+        dir.mkdirs()
+        fun shoot(name: String) {
+            val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+            java.io.FileOutputStream(java.io.File(dir, name)).use { out ->
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            }
+        }
+        shoot("01-home.png")
+        composeRule.onNodeWithTag("nav_board").performClick()
+        composeRule.waitForIdle()
+        shoot("02-board.png")
+        composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.waitForIdle()
+        shoot("03-settings.png")
+        composeRule.onNodeWithTag("nav_about").performClick()
+        composeRule.waitForIdle()
+        shoot("04-about.png")
     }
 
     @Test
