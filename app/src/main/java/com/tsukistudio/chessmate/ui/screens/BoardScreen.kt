@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -271,7 +272,11 @@ fun AnalysisCard(state: UiState, vm: ChessMateViewModel) {
 
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { vm.analyse() }, enabled = !state.analysing) {
+                Button(
+                    onClick = { vm.analyse() },
+                    enabled = !state.analysing,
+                    modifier = Modifier.testTag("analyse_button")
+                ) {
                     Text(if (state.analysing) "Analysing..." else "Analyse")
                 }
                 if (state.analysing) {
