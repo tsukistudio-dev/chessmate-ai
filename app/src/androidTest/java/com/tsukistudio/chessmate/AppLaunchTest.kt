@@ -12,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 
 /** Runs on an emulator in CI: the app must start, render and navigate. */
@@ -45,6 +46,27 @@ class AppLaunchTest {
      * Captures the four screens as PNGs in the app's external files dir, so the CI job can pull
      * them and a human can look at what actually rendered.
      */
+    @Test
+    fun overlayServiceStarts() {
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val intent = com.tsukistudio.chessmate.overlay.OverlayService.intent(context)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            context.startForegroundService(intent)
+        } else {
+            context.startService(intent)
+        }
+        var running = false
+        for (i in 0 until 20) {
+            Thread.sleep(200)
+            if (com.tsukistudio.chessmate.overlay.OverlayService.running.value) {
+                running = true
+                break
+            }
+        }
+        assertTrue("the floating panel service should report running", running)
+        context.stopService(intent)
+    }
+
     @Test
     fun captureScreens() {
         val dir = java.io.File(

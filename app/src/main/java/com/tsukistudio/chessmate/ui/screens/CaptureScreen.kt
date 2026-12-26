@@ -104,6 +104,23 @@ fun CaptureScreen(
                     overlayAllowed = Settings.canDrawOverlays(context)
                 }) { Text("Open the permission screen") }
 
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(onClick = {
+                    if (Settings.canDrawOverlays(context)) {
+                        ContextCompat.startForegroundService(
+                            context,
+                            com.tsukistudio.chessmate.overlay.OverlayService.intent(context)
+                        )
+                    } else {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + context.packageName)
+                            )
+                        )
+                    }
+                }) { Text("Show the floating panel") }
+
                 Spacer(Modifier.height(14.dp))
                 Text("2. Screen capture", color = ChessColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Text(
