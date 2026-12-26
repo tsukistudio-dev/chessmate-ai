@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tsukistudio.chessmate.analysis.ChessMateViewModel
 import com.tsukistudio.chessmate.ui.screens.AboutScreen
 import com.tsukistudio.chessmate.ui.screens.BoardScreen
+import com.tsukistudio.chessmate.ui.screens.CaptureScreen
 import com.tsukistudio.chessmate.ui.screens.HomeScreen
 import com.tsukistudio.chessmate.ui.screens.SettingsScreen
 import com.tsukistudio.chessmate.ui.theme.ChessColors
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
 private enum class Dest(val label: String) {
     HOME("Home"),
     BOARD("Board"),
+    CAPTURE("Read"),
     SETTINGS("Engine"),
     ABOUT("About")
 }
@@ -61,6 +63,7 @@ private enum class Dest(val label: String) {
 private fun AppRoot() {
     val vm: ChessMateViewModel = viewModel()
     val state by vm.state.collectAsStateWithLifecycle()
+    val capture by vm.capture.collectAsStateWithLifecycle()
     var dest by remember { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -91,8 +94,9 @@ private fun AppRoot() {
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (Dest.values()[dest]) {
-                Dest.HOME -> HomeScreen(state, vm, onOpenBoard = { dest = 1 }, onOpenSettings = { dest = 2 })
+                Dest.HOME -> HomeScreen(state, vm, onOpenBoard = { dest = 1 }, onOpenSettings = { dest = 3 })
                 Dest.BOARD -> BoardScreen(state, vm)
+                Dest.CAPTURE -> CaptureScreen(state, capture, vm, onOpenBoard = { dest = 1 })
                 Dest.SETTINGS -> SettingsScreen(state, vm)
                 Dest.ABOUT -> AboutScreen()
             }

@@ -360,6 +360,54 @@ class ChessMateViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearTestResult() = _state.update { it.copy(testResult = null) }
 
+    // ---------- screen capture and board recognition ----------
+
+    private val _capture = MutableStateFlow(CaptureUi())
+    val capture: StateFlow<CaptureUi> = _capture.asStateFlow()
+    private var recognising = false
+
+    /** Reads a captured frame. Called when the user taps "Read this screen". */
+    fun readCapturedFrame(bitmap: android.graphics.Bitmap) {
+        if (recognising) return
+        recognising = true
+        viewModelScope.launch {
+            _capture.update { it.copy(frame = bitmap, busy = true, message = null) }
+            val result = withContext(Dispatchers.Default) {
+                runCatching {
+                    val w = bitmap.width
+                    val h = bitmap.height
+                    val argb = IntArray(w * h)
+                    bitmap.getPixels(argb, 0, w, 0, 0, w, h)
+                    val gray = com.tsukistudio.chessmate.vision.GrayImage.fromArgb(argb, w, h)
+                    com.tsukistudio.chessmate.vision.BoardReader(
+                        com.tsukistudio.chessmate.vision.VisionAssets.templates(getApplication())
+                    ).read(gray, _state.value.sideToMove)
+                }.getOrNull()
+            }
+            _capture.update {
+                it.copy(
+                    result = result,
+                    busy = false,
+                    message = if (result == null) {
+                        "No chessboard found in that frame. Point the screen at a board and try again."
+                    } else null
+                )
+            }
+            recognising = false
+        }
+    }
+
+    /** Accepts the recognised position as the position to analyse. */
+    fun confirmCapture(): Boolean {
+        val fen = _capture.value.result?.fen ?: return false
+        return if (setFen(fen)) {
+            _capture.update { it.copy(confirmed = true) }
+            true
+        } else false
+    }
+
+    fun clearCapture() = _capture.update { CaptureUi(frame = it.frame) }
+
     override fun onCleared() {
         analysisToken.incrementAndGet()
         analysisJob?.cancel()
