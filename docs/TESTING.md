@@ -40,5 +40,5 @@ screen shows per-square confidence and asks for confirmation before analysis.
   app has a **Test engine** button that runs a known tactic so the owner can confirm it
   in one tap on their device.
 - Board recognition has never run against a real screenshot from chess.com or lichess, only
-  against renderings. The overlay and screen capture are written but not yet exercised on a phone.
+  against renderings. Screen capture and the overlay do not exist yet.
 - No battery or thermal measurements yet.

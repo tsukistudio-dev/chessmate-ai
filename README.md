@@ -34,7 +34,7 @@ GitHub Actions in `.github/workflows/android.yml`.
 
 ## Not built yet
 
-- Screen capture and the floating overlay are written but not yet tested on a phone.
+- Milestone 5: screen capture and the floating overlay are not written yet. The recognition core they will drive is in place.
 - Milestones 6-8: the full pipeline, theme/device coverage and a signed release.
 - Training centre, puzzle library, game history database (Room).
 
