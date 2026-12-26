@@ -40,7 +40,7 @@ class AppLaunchTest {
 
     @Test
     fun settingsScreenShowsPresets() {
-        composeRule.onNodeWithTag("nav_engine").performClick()
+        composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.onNodeWithText("Quick").assertExists()
         composeRule.onNodeWithText("Deep").assertExists()
     }
