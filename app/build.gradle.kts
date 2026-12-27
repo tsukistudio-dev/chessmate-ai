@@ -12,13 +12,35 @@ android {
         applicationId = "com.tsukistudio.chessmate"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 5
+        versionName = "0.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
+    signingConfigs {
+        // The signing key is not in this repository. CI decodes it from repository secrets into a
+        // file and passes the path and passwords through the environment; a checkout without them
+        // builds an unsigned APK instead of failing, so local builds still work.
+        val keyStorePath = System.getenv("CHESSMATE_KEYSTORE")
+        val keyStorePassword = System.getenv("CHESSMATE_KEYSTORE_PASSWORD")
+        val keyPasswordValue = System.getenv("CHESSMATE_KEY_PASSWORD")
+        if (keyStorePath != null && keyStorePassword != null && keyPasswordValue != null &&
+            file(keyStorePath).exists()
+        ) {
+            create("dev") {
+                storeFile = file(keyStorePath)
+                storePassword = keyStorePassword
+                keyAlias = System.getenv("CHESSMATE_KEY_ALIAS") ?: "chessmate"
+                keyPassword = keyPasswordValue
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfigs.findByName("dev")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

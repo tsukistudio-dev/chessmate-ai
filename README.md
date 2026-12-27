@@ -26,15 +26,18 @@ GitHub Actions in `.github/workflows/android.yml`.
 ## Board recognition (milestone 4, in progress)
 
 - Board detection by 8x8 alternation scoring, so it is theme and site independent.
-- Piece recognition by twelve templates with per-square confidence, orientation detection from
+- Piece recognition by template correlation with per-square confidence, orientation detection from
   where the white pieces are, FEN construction and a rules-engine validity check.
-- Verified on synthetic screenshots: 64/64 squares on the standard render, 62-63/64 on a smaller
-  board and a blurred capture. A different piece set drops to 49/64, so unfamiliar art still needs
-  work before this is trustworthy on every site.
+- Two piece-art sets ship in `templates.dat`: cburnett (lichess) and chess.com's neo art. Every
+  square is matched against both, so the reader does not need to know which site it is looking at.
+- Verified on rendered screenshots: 64/64 on the cburnett render, 62-63/64 on a smaller board and a
+  blurred capture, 64/64 on a chess.com-art board (46/64 with the cburnett set alone). Still
+  unverified: a real capture from a phone, and any site using a different piece set again.
 
 ## Not built yet
 
-- Milestone 5: screen capture and the floating overlay are not written yet. The recognition core they will drive is in place.
+- A capture from a real phone has never been run. Everything above was measured on rendered
+  screenshots and on an Android 14 emulator.
 - Milestones 6-8: the full pipeline, theme/device coverage and a signed release.
 - Training centre, puzzle library, game history database (Room).
 

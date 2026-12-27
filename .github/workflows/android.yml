@@ -13,6 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Decode the signing keystore from repository secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CHESSMATE_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/chessmate-release.jks"
+          test -s "$RUNNER_TEMP/chessmate-release.jks" && echo "keystore decoded"
+
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -48,6 +56,11 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
 
       - name: Build debug APK
+        env:
+          CHESSMATE_KEYSTORE: ${{ runner.temp }}/chessmate-release.jks
+          CHESSMATE_KEYSTORE_PASSWORD: ${{ secrets.CHESSMATE_KEYSTORE_PASSWORD }}
+          CHESSMATE_KEY_PASSWORD: ${{ secrets.CHESSMATE_KEY_PASSWORD }}
+          CHESSMATE_KEY_ALIAS: ${{ secrets.CHESSMATE_KEY_ALIAS }}
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
       - name: Upload APK
@@ -72,6 +85,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Decode the signing keystore from repository secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CHESSMATE_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/chessmate-release.jks"
+          test -s "$RUNNER_TEMP/chessmate-release.jks" && echo "keystore decoded"
+
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -94,6 +115,11 @@ jobs:
           chmod +x app/src/main/jniLibs/arm64-v8a/libstockfish.so
 
       - name: Build app and test APKs
+        env:
+          CHESSMATE_KEYSTORE: ${{ runner.temp }}/chessmate-release.jks
+          CHESSMATE_KEYSTORE_PASSWORD: ${{ secrets.CHESSMATE_KEYSTORE_PASSWORD }}
+          CHESSMATE_KEY_PASSWORD: ${{ secrets.CHESSMATE_KEY_PASSWORD }}
+          CHESSMATE_KEY_ALIAS: ${{ secrets.CHESSMATE_KEY_ALIAS }}
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Run the app on an emulator

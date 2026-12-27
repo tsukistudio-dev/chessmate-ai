@@ -21,17 +21,25 @@ class Templates private constructor(val shapes: List<FloatArray>, val pieces: In
     companion object {
         const val SIZE = 32
         private const val BYTES_PER_TEMPLATE = SIZE * SIZE
-        private val ORDER = intArrayOf(
+        private val CYCLE = intArrayOf(
             makePiece(WHITE, PAWN), makePiece(WHITE, KNIGHT), makePiece(WHITE, BISHOP),
             makePiece(WHITE, ROOK), makePiece(WHITE, QUEEN), makePiece(WHITE, KING),
             makePiece(BLACK, PAWN), makePiece(BLACK, KNIGHT), makePiece(BLACK, BISHOP),
             makePiece(BLACK, ROOK), makePiece(BLACK, QUEEN), makePiece(BLACK, KING)
         )
 
+        /**
+         * The templates file holds one twelve-piece cycle per piece set: the cburnett art (lichess)
+         * first, then chess.com's neo art. Every square is matched against all of them and the best
+         * correlation wins, so the reader does not have to be told which site it is looking at.
+         */
+        private val ORDER = IntArray(CYCLE.size * SETS) { CYCLE[it % CYCLE.size] }
+        private const val SETS = 2
+
         fun fromBytes(bytes: ByteArray): Templates {
             require(bytes.size % BYTES_PER_TEMPLATE == 0) { "template file has the wrong size" }
             val count = bytes.size / BYTES_PER_TEMPLATE
-            require(count == ORDER.size) { "expected ${ORDER.size} piece templates, found $count" }
+            require(count % CYCLE.size == 0) { "expected whole sets of ${CYCLE.size} piece templates, found $count" }
             val shapes = ArrayList<FloatArray>(count)
             for (t in 0 until count) {
                 val shape = FloatArray(BYTES_PER_TEMPLATE)

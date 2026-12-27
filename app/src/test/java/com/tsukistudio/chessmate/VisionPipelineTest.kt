@@ -94,6 +94,16 @@ class VisionPipelineTest {
         assertTrue("only $correct/64 correct: $wrong", correct >= 62)
     }
 
+    /**
+     * chess.com draws its own piece art (the neo set), not cburnett. With the cburnett templates
+     * alone this board reads 46/64; with the second template set in templates.dat it reads 64/64.
+     */
+    @Test
+    fun readsAChessComBoardWithItsOwnPieceArt() {
+        val (correct, wrong) = read("shots/shot_chesscom.gray")
+        assertEquals("chess.com art: wrong squares: $wrong", 64, correct)
+    }
+
     @Test
     fun copesWithASlightlyBlurredCapture() {
         val (correct, wrong) = read("shots/shot_blur.gray")
